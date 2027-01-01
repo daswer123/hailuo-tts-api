@@ -158,16 +158,17 @@ class TTSMixin:
         if not output_path.endswith(f".{current_format}"):
             output_path = f"{output_path}.{current_format}"
 
+        voice_setting = dict(self.voice_settings)
+        if self.emotion and self.model == "speech-01-turbo":
+            voice_setting["emotion"] = self.emotion
+
         payload = {
             "model": self.model,
             "text": text,
             "stream": stream,
-            "voice_setting": self.voice_settings,
-            "audio_setting": self.audio_settings
+            "voice_setting": voice_setting,
+            "audio_setting": dict(self.audio_settings)
         }
-
-        if self.emotion and self.model == "speech-01-turbo":
-            payload["voice_setting"]["emotion"] = self.emotion
             
         if self.language_boost:
             payload["language_boost"] = self.language_boost
@@ -175,7 +176,8 @@ class TTSMixin:
         response = requests.post(
             f"{self.API_URL}?GroupId={self.group_id}",
             headers=self.headers,
-            json=payload
+            json=payload,
+            timeout=60,
         )
         
         if response.status_code != 200:
@@ -201,4 +203,6 @@ class TTSMixin:
                 for key, value in response_data["extra_info"].items():
                     print(f"{key}: {value}")
         else:
-            raise Exception("No audio data in response")
+            base_resp = response_data.get("base_resp") or {}
+            msg = base_resp.get("status_msg") or "No audio data in response"
+            raise Exception(f"API error: {msg}")

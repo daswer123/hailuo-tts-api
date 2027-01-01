@@ -17,8 +17,10 @@ class HailuoTTS(TTSMixin, VoiceCloneMixin):
     
     # Available models
     MODELS = {
-        "turbo": "speech-01-turbo",  # Latest model, excellent performance and low latency
-        "hd": "speech-01-hd"         # Rich voices, expressive emotions, authentic languages
+        "turbo": "speech-01-turbo",  # Fast model with emotion support
+        "hd": "speech-01-hd",        # High-definition expressive voices
+        "turbo-02": "speech-02-turbo",
+        "hd-02": "speech-02-hd",
     }
     
     # Supported emotions (only for speech-01-turbo)
@@ -60,17 +62,19 @@ class HailuoTTS(TTSMixin, VoiceCloneMixin):
     MAX_CLONE_FILE_SIZE = 20 * 1024 * 1024
 
     @classmethod
-    def create(cls, 
+    def create(cls,
                api_key: str,
                group_id: str,
-               model: str = "hd") -> 'HailuoTTS':
+               model: str = "hd",
+               api_url: Optional[str] = None) -> 'HailuoTTS':
         """
         Creates and initializes a new HailuoTTS instance with minimal required parameters.
         
         Args:
             api_key: API key for authentication
             group_id: Group ID for API access
-            model: TTS model ('turbo' or 'hd', default: 'hd')
+            model: TTS model ('turbo', 'hd', 'turbo-02', 'hd-02', default: 'hd')
+            api_url: Optional override for the MiniMax T2A v2 endpoint URL
             
         Returns:
             HailuoTTS: New instance with default settings
@@ -81,11 +85,13 @@ class HailuoTTS(TTSMixin, VoiceCloneMixin):
         instance = cls()
         
         # Validate and set API parameters
-        if not api_key or not api_key[0].isalpha():
+        if not isinstance(api_key, str) or not api_key.strip():
             raise ValueError("Invalid API key format")
             
         instance.api_key = api_key
         instance.group_id = group_id
+        if api_url:
+            instance.API_URL = api_url
         
         # Validate and set model
         if model not in instance.MODELS:
@@ -164,8 +170,8 @@ class HailuoTTS(TTSMixin, VoiceCloneMixin):
             api_key: New API key
             group_id: New group ID
         """
-        if api_key:
-            if not api_key[0].isalpha():
+        if api_key is not None:
+            if not isinstance(api_key, str) or not api_key.strip():
                 raise ValueError("Invalid API key format")
             self.api_key = api_key
             self.headers["Authorization"] = f"Bearer {api_key}"

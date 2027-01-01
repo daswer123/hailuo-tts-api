@@ -42,14 +42,12 @@ class VoiceCloneMixin:
             
         url = f'https://api.minimaxi.chat/v1/files/upload?GroupId={self.group_id}'
         headers = {
-            'authority': 'api.minimaxi.chat',
             'Authorization': f'Bearer {self.api_key}'
         }
         
         data = {'purpose': 'voice_clone'}
-        files = {'file': open(file_path, 'rb')}
-        
-        response = requests.post(url, headers=headers, data=data, files=files)
+        with open(file_path, 'rb') as f:
+            response = requests.post(url, headers=headers, data=data, files={'file': f}, timeout=60)
         
         if response.status_code != 200:
             raise Exception(f"File upload failed: {response.text}")
@@ -120,7 +118,7 @@ class VoiceCloneMixin:
             'content-type': 'application/json'
         }
         
-        response = requests.post(url, headers=headers, json=payload)
+        response = requests.post(url, headers=headers, json=payload, timeout=60)
         
         if response.status_code != 200:
             raise Exception(f"Voice cloning failed: {response.text}")

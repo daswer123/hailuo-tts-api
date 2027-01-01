@@ -1,12 +1,12 @@
 [build-system]
-requires = ["hatchling","hatch-vcs"]
+requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
 name = "hailuo-tts-api"
-version = "0.0.2"
+version = "0.0.3"
 authors = [
-  { name="daswer123", email="daswerq123@gmail.com" },
+  { name = "daswer123", email = "daswerq123@gmail.com" },
 ]
 description = "A simple Wrapper for Hailuo TTS"
 readme = "README.md"
@@ -19,7 +19,6 @@ classifiers = [
 
 dependencies = [
   "requests",
-  "uuid",
 ]
 
 [project.urls]
@@ -27,4 +26,4 @@ Homepage = "https://github.com/daswer123/hailuo-tts-api"
 "Bug Tracker" = "https://github.com/daswer123/hailuo-tts-api/issues"
 
 [tool.hatch.build.targets.wheel]
-only-include=["hailuo_tts"]
+only-include = ["hailuo_tts"]
